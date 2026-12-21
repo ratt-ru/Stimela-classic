@@ -2,7 +2,7 @@
     "task": "cubical", 
     "hub": "ghcr.io",
     "base": "shinobi-dosho/cubical", 
-    "tag": ["1.6.4-multiarch2-d0.1.0"],
+    "tag": ["1.6.4-multiarch3-d0.1.0"],
     "description": "CubiCal is a suite of fast radio interferometric calibration routines exploiting complex optimisation.", 
     "prefix": "--",
     "version":["1.6.4"],

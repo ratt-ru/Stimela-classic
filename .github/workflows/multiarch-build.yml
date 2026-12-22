@@ -105,6 +105,7 @@ jobs:
           # CASA and casatools are only released for x86_64
           platforms: ${{ matrix.cab == 'casa' && 'linux/amd64' || 'linux/amd64,linux/arm64' }}
           push: true
+          no-cache: ${{ matrix.cab == 'cubical' }}
           tags: quay.io/stimela/${{ matrix.cab }}:1.9.0
           cache-from: type=registry,ref=quay.io/stimela/${{ matrix.cab }}:buildcache
           cache-to: type=registry,ref=quay.io/stimela/${{ matrix.cab }}:buildcache,mode=max

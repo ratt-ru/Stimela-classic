@@ -1,0 +1,501 @@
+{
+    "task": "quartical",
+    "base": "shinobi-dosho/quartical",
+    "hub": "ghcr.io",
+    "tag": [
+        "0.2.7-d0.1.0"
+    ],
+    "version": [
+        "0.2.7"
+    ],
+    "description": "QuartiCal: fast, flexible radio interferometric gain calibration built on dask and numba.",
+    "prefix": "",
+    "binary": "goquartical",
+    "junk": [],
+    "msdir": true,
+    "parameters": [
+        {
+            "info": "Path to input measurement set.",
+            "dtype": "file",
+            "default": null,
+            "name": "input_ms.path",
+            "io": "msfile",
+            "required": true
+        },
+        {
+            "info": "Name of column to use as data.",
+            "dtype": "str",
+            "default": null,
+            "name": "input_ms.data_column"
+        },
+        {
+            "info": "Reinitialise weights as 1/sigma_column**2. Mutually exclusive with input_ms.weight_column.",
+            "dtype": "str",
+            "default": null,
+            "name": "input_ms.sigma_column"
+        },
+        {
+            "info": "Column to read weights from.",
+            "dtype": "str",
+            "default": null,
+            "name": "input_ms.weight_column"
+        },
+        {
+            "info": "Chunk data by this number of timeslots (or a value with a unit, e.g. '300s'). 0 means full time axis.",
+            "dtype": "str",
+            "default": null,
+            "name": "input_ms.time_chunk"
+        },
+        {
+            "info": "Chunk data by this number of channels (or a value with a unit). 0 means full frequency axis.",
+            "dtype": "str",
+            "default": null,
+            "name": "input_ms.freq_chunk"
+        },
+        {
+            "info": "Partition data by these columns, e.g. SCAN_NUMBER,FIELD_ID,DATA_DESC_ID.",
+            "dtype": "list:str",
+            "default": null,
+            "name": "input_ms.group_by",
+            "delimiter": ","
+        },
+        {
+            "info": "Correlations to select, e.g. 0,3.",
+            "dtype": "list:int",
+            "default": null,
+            "name": "input_ms.select_corr",
+            "delimiter": ","
+        },
+        {
+            "info": "Fields to select.",
+            "dtype": "list:int",
+            "default": null,
+            "name": "input_ms.select_fields",
+            "delimiter": ","
+        },
+        {
+            "info": "DATA_DESC_IDs (SPWs) to select.",
+            "dtype": "list:int",
+            "default": null,
+            "name": "input_ms.select_ddids",
+            "delimiter": ","
+        },
+        {
+            "info": "uv range to calibrate on, [min, max]; 0 means open.",
+            "dtype": "list:float",
+            "default": null,
+            "name": "input_ms.select_uv_range",
+            "delimiter": ","
+        },
+        {
+            "info": "Model recipe: MS columns and Tigger lsms combined with + ~ and : (directions).",
+            "dtype": "file",
+            "default": null,
+            "name": "input_model.recipe",
+            "io": "output",
+            "check_io": false
+        },
+        {
+            "info": "Beam FITS pattern applied during predict.",
+            "dtype": "str",
+            "default": null,
+            "name": "input_model.beam"
+        },
+        {
+            "info": "Number of sources to predict at once.",
+            "dtype": "int",
+            "default": null,
+            "name": "input_model.source_chunks"
+        },
+        {
+            "info": "Apply parallactic angle rotation to the model.",
+            "dtype": "bool",
+            "default": null,
+            "name": "input_model.apply_p_jones"
+        },
+        {
+            "info": "Negate UVW (CASA convention). Default true.",
+            "dtype": "bool",
+            "default": null,
+            "name": "input_model.invert_uvw"
+        },
+        {
+            "info": "Directory for QuartiCal gain outputs (zarr).",
+            "dtype": "file",
+            "default": null,
+            "name": "output.gain_directory",
+            "io": "output"
+        },
+        {
+            "info": "Directory for QuartiCal logs.",
+            "dtype": "file",
+            "default": null,
+            "name": "output.log_directory",
+            "io": "output"
+        },
+        {
+            "info": "Log to terminal.",
+            "dtype": "bool",
+            "default": null,
+            "name": "output.log_to_terminal"
+        },
+        {
+            "info": "Allow overwriting existing outputs.",
+            "dtype": "bool",
+            "default": null,
+            "name": "output.overwrite"
+        },
+        {
+            "info": "Visibility products: corrected_data, corrected_residual, residual, weight, corrected_weight, model_data.",
+            "dtype": "list:str",
+            "default": null,
+            "name": "output.products",
+            "delimiter": ","
+        },
+        {
+            "info": "MS columns for output.products, in the same order.",
+            "dtype": "list:str",
+            "default": null,
+            "name": "output.columns",
+            "delimiter": ","
+        },
+        {
+            "info": "Write flags to FLAG/FLAG_ROW.",
+            "dtype": "bool",
+            "default": null,
+            "name": "output.flags"
+        },
+        {
+            "info": "Derotate output visibilities by the inverse parallactic angle.",
+            "dtype": "bool",
+            "default": null,
+            "name": "output.apply_p_jones_inv"
+        },
+        {
+            "info": "Model directions to subtract when forming residuals.",
+            "dtype": "list:int",
+            "default": null,
+            "name": "output.subtract_directions",
+            "delimiter": ","
+        },
+        {
+            "info": "Gain terms to merge into a net gain.",
+            "dtype": "list:str",
+            "default": null,
+            "name": "output.net_gains",
+            "delimiter": ","
+        },
+        {
+            "info": "Enable MAD flagging.",
+            "dtype": "bool",
+            "default": null,
+            "name": "mad_flags.enable"
+        },
+        {
+            "info": "Residual whitening for MAD flagging: disabled, native or robust.",
+            "dtype": "str",
+            "default": null,
+            "name": "mad_flags.whitening",
+            "choices": [
+                "disabled",
+                "native",
+                "robust"
+            ]
+        },
+        {
+            "info": "Per-baseline MAD threshold.",
+            "dtype": "float",
+            "default": null,
+            "name": "mad_flags.threshold_bl"
+        },
+        {
+            "info": "Per-chunk MAD threshold.",
+            "dtype": "float",
+            "default": null,
+            "name": "mad_flags.threshold_global"
+        },
+        {
+            "info": "Flag baselines whose MAD exceeds this times the global MAD.",
+            "dtype": "float",
+            "default": null,
+            "name": "mad_flags.max_deviation"
+        },
+        {
+            "info": "Also flag on off-diagonal residuals.",
+            "dtype": "bool",
+            "default": null,
+            "name": "mad_flags.use_off_diagonals"
+        },
+        {
+            "info": "Gain terms to solve for, e.g. G,B. Per-term options use the term name, e.g. G.type.",
+            "dtype": "list:str",
+            "default": null,
+            "name": "solver.terms",
+            "delimiter": ","
+        },
+        {
+            "info": "Iterations per term.",
+            "dtype": "list:int",
+            "default": null,
+            "name": "solver.iter_recipe",
+            "delimiter": ","
+        },
+        {
+            "info": "Propagate solver flags to FLAG.",
+            "dtype": "bool",
+            "default": null,
+            "name": "solver.propagate_flags"
+        },
+        {
+            "info": "Robust reweighting.",
+            "dtype": "bool",
+            "default": null,
+            "name": "solver.robust"
+        },
+        {
+            "info": "Numba threads per dask thread.",
+            "dtype": "int",
+            "default": null,
+            "name": "solver.threads"
+        },
+        {
+            "info": "Fraction of gains that must converge.",
+            "dtype": "float",
+            "default": null,
+            "name": "solver.convergence_fraction"
+        },
+        {
+            "info": "Convergence threshold.",
+            "dtype": "float",
+            "default": null,
+            "name": "solver.convergence_criteria"
+        },
+        {
+            "info": "Reference antenna index.",
+            "dtype": "int",
+            "default": null,
+            "name": "solver.reference_antenna"
+        },
+        {
+            "info": "Number of dask threads (0 or unset uses all).",
+            "dtype": "int",
+            "default": null,
+            "name": "dask.threads"
+        },
+        {
+            "info": "Number of dask workers.",
+            "dtype": "int",
+            "default": null,
+            "name": "dask.workers"
+        },
+        {
+            "info": "Dask scheduler.",
+            "dtype": "str",
+            "default": null,
+            "name": "dask.scheduler",
+            "choices": [
+                "threads",
+                "single-threaded",
+                "distributed"
+            ]
+        },
+        {
+            "info": "Gain type of term G (complex, diag_complex, amplitude, phase, delay, ...).",
+            "dtype": "str",
+            "default": null,
+            "name": "G.type"
+        },
+        {
+            "info": "Whether term G is direction dependent.",
+            "dtype": "bool",
+            "default": null,
+            "name": "G.direction_dependent"
+        },
+        {
+            "info": "Solution interval of term G in timeslots or with a unit (e.g. '60s').",
+            "dtype": "str",
+            "default": null,
+            "name": "G.time_interval"
+        },
+        {
+            "info": "Solution interval of term G in channels or with a unit.",
+            "dtype": "str",
+            "default": null,
+            "name": "G.freq_interval"
+        },
+        {
+            "info": "Load (and interpolate) term G from this gain store.",
+            "dtype": "file",
+            "default": null,
+            "name": "G.load_from",
+            "io": "output",
+            "check_io": false
+        },
+        {
+            "info": "Interpolation mode for term G.",
+            "dtype": "str",
+            "default": null,
+            "name": "G.interp_mode",
+            "choices": [
+                "reim",
+                "ampphase",
+                "amp",
+                "phase"
+            ]
+        },
+        {
+            "info": "Interpolation method for term G.",
+            "dtype": "str",
+            "default": null,
+            "name": "G.interp_method",
+            "choices": [
+                "2dlinear",
+                "2dspline"
+            ]
+        },
+        {
+            "info": "Whether solutions of term G respect scan boundaries.",
+            "dtype": "bool",
+            "default": null,
+            "name": "G.respect_scan_boundaries"
+        },
+        {
+            "info": "Initial estimate for term G (delay terms only).",
+            "dtype": "bool",
+            "default": null,
+            "name": "G.initial_estimate"
+        },
+        {
+            "info": "Gain type of term B (complex, diag_complex, amplitude, phase, delay, ...).",
+            "dtype": "str",
+            "default": null,
+            "name": "B.type"
+        },
+        {
+            "info": "Whether term B is direction dependent.",
+            "dtype": "bool",
+            "default": null,
+            "name": "B.direction_dependent"
+        },
+        {
+            "info": "Solution interval of term B in timeslots or with a unit (e.g. '60s').",
+            "dtype": "str",
+            "default": null,
+            "name": "B.time_interval"
+        },
+        {
+            "info": "Solution interval of term B in channels or with a unit.",
+            "dtype": "str",
+            "default": null,
+            "name": "B.freq_interval"
+        },
+        {
+            "info": "Load (and interpolate) term B from this gain store.",
+            "dtype": "file",
+            "default": null,
+            "name": "B.load_from",
+            "io": "output",
+            "check_io": false
+        },
+        {
+            "info": "Interpolation mode for term B.",
+            "dtype": "str",
+            "default": null,
+            "name": "B.interp_mode",
+            "choices": [
+                "reim",
+                "ampphase",
+                "amp",
+                "phase"
+            ]
+        },
+        {
+            "info": "Interpolation method for term B.",
+            "dtype": "str",
+            "default": null,
+            "name": "B.interp_method",
+            "choices": [
+                "2dlinear",
+                "2dspline"
+            ]
+        },
+        {
+            "info": "Whether solutions of term B respect scan boundaries.",
+            "dtype": "bool",
+            "default": null,
+            "name": "B.respect_scan_boundaries"
+        },
+        {
+            "info": "Initial estimate for term B (delay terms only).",
+            "dtype": "bool",
+            "default": null,
+            "name": "B.initial_estimate"
+        },
+        {
+            "info": "Gain type of term GA (complex, diag_complex, amplitude, phase, delay, ...).",
+            "dtype": "str",
+            "default": null,
+            "name": "GA.type"
+        },
+        {
+            "info": "Whether term GA is direction dependent.",
+            "dtype": "bool",
+            "default": null,
+            "name": "GA.direction_dependent"
+        },
+        {
+            "info": "Solution interval of term GA in timeslots or with a unit (e.g. '60s').",
+            "dtype": "str",
+            "default": null,
+            "name": "GA.time_interval"
+        },
+        {
+            "info": "Solution interval of term GA in channels or with a unit.",
+            "dtype": "str",
+            "default": null,
+            "name": "GA.freq_interval"
+        },
+        {
+            "info": "Load (and interpolate) term GA from this gain store.",
+            "dtype": "file",
+            "default": null,
+            "name": "GA.load_from",
+            "io": "output",
+            "check_io": false
+        },
+        {
+            "info": "Interpolation mode for term GA.",
+            "dtype": "str",
+            "default": null,
+            "name": "GA.interp_mode",
+            "choices": [
+                "reim",
+                "ampphase",
+                "amp",
+                "phase"
+            ]
+        },
+        {
+            "info": "Interpolation method for term GA.",
+            "dtype": "str",
+            "default": null,
+            "name": "GA.interp_method",
+            "choices": [
+                "2dlinear",
+                "2dspline"
+            ]
+        },
+        {
+            "info": "Whether solutions of term GA respect scan boundaries.",
+            "dtype": "bool",
+            "default": null,
+            "name": "GA.respect_scan_boundaries"
+        },
+        {
+            "info": "Initial estimate for term GA (delay terms only).",
+            "dtype": "bool",
+            "default": null,
+            "name": "GA.initial_estimate"
+        }
+    ]
+}
